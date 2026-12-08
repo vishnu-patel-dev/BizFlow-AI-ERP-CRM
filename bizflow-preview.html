@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BizFlow AI — Live Preview</title>
+<style>
+:root{--primary:#2563eb;--primary-l:#eff6ff;--bg:#f8fafc;--card:#fff;--bd:#e2e8f0;--tx:#0f172a;--mu:#64748b;--ok:#10b981;--warn:#f59e0b;--bad:#ef4444;--side:#0f172a;--grad:linear-gradient(135deg,#6366f1,#8b5cf6,#ec4899);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=dark]{--primary:#3b82f6;--primary-l:rgba(59,130,246,.14);--bg:#0b1120;--card:#111a2e;--bd:#1f2b45;--tx:#e6ecf8;--mu:#94a3b8;--side:#020617;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--primary:#3b82f6;--primary-l:rgba(59,130,246,.14);--bg:#0b1120;--card:#111a2e;--bd:#1f2b45;--tx:#e6ecf8;--mu:#94a3b8;--side:#020617;color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;transition:background .25s,color .25s}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:9px 14px;border-radius:9px;font-weight:600;font-size:13.5px;transition:.15s}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn.p{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.p:hover{color:#fff;box-shadow:0 6px 14px -4px rgba(37,99,235,.5)}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--grad)}
+.lc{background:var(--card);border-radius:18px;padding:34px 30px;width:100%;max-width:400px;box-shadow:0 24px 50px -12px rgba(0,0,0,.4);animation:up .4s ease}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;margin-bottom:14px}
+.lc h1{font-size:22px}.lc p{color:var(--mu);font-size:13.5px;margin:4px 0 18px}
+.lc label{display:block;font-size:12.5px;font-weight:600;margin:12px 0 5px}
+.lc input{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.lc input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(59,130,246,.3)}
+.lc .btn{width:100%;margin-top:18px;padding:11px}
+#app{display:none;min-height:100vh}
+aside{position:fixed;inset:0 auto 0 0;width:240px;background:var(--side);color:#94a3b8;padding:18px 12px;display:flex;flex-direction:column;gap:4px;z-index:30;transition:transform .25s}
+aside .brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:17px;padding:4px 8px 18px}
+aside .brand i{width:32px;height:32px;border-radius:9px;background:var(--primary);display:grid;place-items:center;font-style:normal;font-size:15px}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;border:0;background:none;color:inherit;text-align:left;font-size:14px;transition:.15s}
+.nav:hover{background:#1e293b;color:#fff}.nav.on{background:#1e293b;color:#fff;box-shadow:inset 3px 0 0 var(--primary)}
+.sec{font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:14px 12px 4px;color:#64748b}
+main{margin-left:240px}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 24px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:var(--card);border-bottom:1px solid var(--bd)}
+header .sp{flex:1}
+.ib{width:38px;height:38px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--mu);display:grid;place-items:center;font-size:16px}
+.ib:hover{color:var(--primary);border-color:var(--primary)}
+#menu{display:none}
+.av{width:36px;height:36px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.page{padding:24px 28px;max-width:1300px;margin:0 auto;animation:up .3s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.ph h2{font-size:22px;letter-spacing:-.3px}.ph p{color:var(--mu);font-size:13.5px;margin-top:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px 22px;box-shadow:0 1px 3px rgba(0,0,0,.05);transition:.2s}
+.stat{position:relative;overflow:hidden}.stat:hover{transform:translateY(-2px);box-shadow:0 10px 18px -6px rgba(0,0,0,.2)}
+.stat::after{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--grad);opacity:0;transition:.25s}.stat:hover::after{opacity:1}
+.stat .t{display:flex;justify-content:space-between;color:var(--mu);font-size:13px;font-weight:600}
+.stat .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--primary-l)}
+.stat .v{font-size:26px;font-weight:800;margin:10px 0 4px;letter-spacing:-.5px}
+.up{color:var(--ok);font-size:12.5px;font-weight:600}.dn{color:var(--bad);font-size:12.5px;font-weight:600}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.card h3{font-size:15px;margin-bottom:14px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:190px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:11.5px;color:var(--mu)}
+.bar b{width:100%;border-radius:8px 8px 0 0;background:var(--grad);transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.8,.2,1) both;opacity:.9}
+.bar:hover b{opacity:1;filter:brightness(1.1)}
+@keyframes grow{from{transform:scaleY(0)}}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:480px}
+th{text-align:left;color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:10px 12px;border-bottom:1px solid var(--bd)}
+td{padding:12px;border-bottom:1px solid var(--bd)}tr:last-child td{border:0}tbody tr:hover{background:var(--primary-l)}
+.bd{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.bd.ok{background:rgba(16,185,129,.15);color:var(--ok)}.bd.wa{background:rgba(245,158,11,.16);color:var(--warn)}.bd.ba{background:rgba(239,68,68,.15);color:var(--bad)}
+.chat{display:flex;flex-direction:column;height:430px}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:10px}
+.m{max-width:80%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.5;animation:up .25s ease}
+.m.u{align-self:flex-end;background:var(--primary);color:#fff;border-bottom-right-radius:4px}
+.m.a{align-self:flex-start;background:var(--primary-l);border-bottom-left-radius:4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.cb{display:flex;gap:8px}.cb input{flex:1;padding:10px 12px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.mv{display:grid;grid-template-columns:1fr 70px;gap:10px;align-items:center;font-size:13.5px;margin-bottom:12px}
+.pb{height:8px;border-radius:9px;background:var(--bd);overflow:hidden;grid-column:1/-1;margin-top:-6px}.pb i{display:block;height:100%;background:var(--grad);border-radius:9px}
+.dd{position:relative}.pop{display:none;position:absolute;right:0;top:46px;width:320px;max-width:calc(100vw - 24px);background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:0 18px 30px -8px rgba(0,0,0,.35);z-index:50;overflow:hidden;animation:up .18s ease}.pop.show{display:block}
+.ph2{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--bd);font-weight:700;font-size:14px}
+.ni{display:flex;gap:10px;padding:12px 14px;border:0;border-bottom:1px solid var(--bd);font-size:13px;cursor:pointer;width:100%;background:none;color:var(--tx);text-align:left}.ni:hover{background:var(--primary-l)}.ni.un{background:var(--primary-l)}.ni small{color:var(--mu);display:block;margin-top:2px}
+.mi{display:block;width:100%;text-align:left;padding:11px 14px;background:none;border:0;color:var(--tx);font-size:13.5px}.mi:hover{background:var(--primary-l)}
+.nb{position:absolute;top:-5px;right:-5px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}.ib{position:relative}button.av{border:0}
+.ov{position:fixed;inset:0;background:rgba(2,6,23,.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}.ov.show{display:flex}
+.mc{background:var(--card);border:1px solid var(--bd);border-radius:16px;width:100%;max-width:440px;max-height:92vh;overflow:auto;animation:up .22s ease}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--bd);font-weight:700}
+.mb{padding:18px 20px}.mb label{display:block;font-size:12.5px;font-weight:600;margin:12px 0 5px}.mb label:first-child{margin-top:0}
+.mb input,.mb select{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.mb input:focus,.mb select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(59,130,246,.3)}
+.mf{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--bd)}
+.er{color:var(--bad);font-size:12.5px;margin-top:8px;min-height:16px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:10px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:200}#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){aside{transform:translateX(-100%)}aside.open{transform:none}main{margin-left:0}#menu{display:grid}.two{grid-template-columns:1fr}.page{padding:16px}header{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<section id="login">
+  <div class="lc">
+    <div class="logo">B</div>
+    <h1>Welcome to BizFlow AI</h1>
+    <p>Multi-tenant ERP &amp; CRM — live UI preview with sample data.</p>
+    <label>Email</label><input id="em" value="superadmin@demo.bizflow.local" autocomplete="off">
+    <label>Password</label><input id="pw" type="password" value="Demo@1234">
+    <div id="lerr" style="color:var(--bad);font-size:12.5px;margin-top:8px;min-height:16px"></div>
+    <button class="btn p" id="go" style="margin-top:6px">Sign in</button>
+    <div style="margin-top:18px;font-size:12px;color:var(--mu)">Quick demo login — tap a role:</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+      <button class="btn" style="width:auto;margin:0;padding:6px 10px;font-size:12px" data-fill="superadmin@demo.bizflow.local">Super Admin</button>
+      <button class="btn" style="width:auto;margin:0;padding:6px 10px;font-size:12px" data-fill="owner@demo.bizflow.local">Owner</button>
+      <button class="btn" style="width:auto;margin:0;padding:6px 10px;font-size:12px" data-fill="manager@demo.bizflow.local">Manager</button>
+      <button class="btn" style="width:auto;margin:0;padding:6px 10px;font-size:12px" data-fill="sales_executive@demo.bizflow.local">Sales</button>
+      <button class="btn" style="width:auto;margin:0;padding:6px 10px;font-size:12px" data-fill="employee@demo.bizflow.local">Employee</button>
+      <button class="btn" style="width:auto;margin:0;padding:6px 10px;font-size:12px" data-fill="customer@demo.bizflow.local">Customer</button>
+    </div>
+  </div>
+</section>
+
+<div id="app">
+  <aside id="side">
+    <div class="brand"><i>B</i>BizFlow AI</div>
+    <div id="nav" style="display:flex;flex-direction:column;gap:4px"></div>
+  </aside>
+  <main>
+    <header>
+      <button class="ib" id="menu" aria-label="Menu">☰</button>
+      <strong id="hb">Apex Tech</strong><span class="bd ok" id="hp">Professional plan</span>
+      <span class="sp"></span>
+      <button class="ib" id="theme" aria-label="Toggle theme">🌙</button>
+      <div class="dd"><button class="ib" id="bell" aria-label="Notifications">🔔<span class="nb" id="nb">3</span></button><div class="pop" id="npop"></div></div>
+      <div class="dd"><button class="av" id="avb" aria-label="Account menu">AO</button><div class="pop" id="apop"></div></div>
+    </header>
+    <div id="view"></div>
+  </main>
+</div>
+
+<div class="ov" id="ov"><div class="mc" role="dialog" aria-modal="true"><div class="mh"><span id="mt"></span><button class="ib" id="mcl" aria-label="Close">✕</button></div><div class="mb"><div id="mbd"></div><div class="er" id="er"></div></div><div class="mf"><button class="btn" id="mcl2">Cancel</button><button class="btn p" id="mok">Save</button></div></div></div>
+<div id="toast" role="status"></div>
+<script>
+var D={
+ stats:[["Revenue","₹12.4L","▲ 12.5% vs last month","📈",1],["Orders","1,284","▲ 8.2% vs last month","🛒",1],["Customers","436","▲ 5.1% new this month","👥",1],["Low stock","7","▼ needs reorder","⚠️",0]],
+ months:[["May",52],["Jun",64],["Jul",58],["Aug",78],["Sep",70],["Oct",96]],
+ sales:[["INV-1042","Rohan Patel","₹48,500","Paid"],["INV-1041","Meera Shah","₹21,200","Partial"],["INV-1040","Kunal Desai","₹9,800","Pending"],["INV-1039","Isha Mehta","₹63,000","Paid"],["INV-1038","Dev Joshi","₹15,750","Overdue"]],
+ prods:[["Laptop Pro 14","SKU-101","₹72,000",24],["Wireless Mouse","SKU-214","₹1,200",8],["4K Monitor 27″","SKU-330","₹28,500",3],["USB-C Hub","SKU-415","₹2,400",56],["Mech Keyboard","SKU-508","₹5,900",0]],
+ cust:[["Rohan Patel","Ahmedabad","₹1.8L"],["Meera Shah","Surat","₹96K"],["Kunal Desai","Vadodara","₹54K"],["Isha Mehta","Rajkot","₹2.3L"]]
+};
+var cls={Paid:"ok",Partial:"wa",Pending:"wa",Overdue:"ba"};
+function stk(n){return n==0?'<span class="bd ba">Out of stock</span>':n<10?'<span class="bd wa">Low · '+n+'</span>':'<span class="bd ok">'+n+' in stock</span>'}
+function ph(t,s,a){return '<div class="ph"><div><h2>'+t+'</h2><p>'+s+'</p></div>'+(a||'')+'</div>'}
+function tbl(h,rows){return '<div class="card tw"><table><thead><tr>'+h.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'}
+var V={
+dash:function(){
+ var s=D.stats.map(function(x){return '<div class="card stat"><div class="t">'+x[0]+'<span class="ic">'+x[3]+'</span></div><div class="v">'+x[1]+'</div><div class="'+(x[4]?'up':'dn')+'">'+x[2]+'</div></div>'}).join('');
+ var b=D.months.map(function(m,i){return '<div class="bar"><b style="height:'+m[1]+'%;animation-delay:'+i*.08+'s"></b>'+m[0]+'</div>'}).join('');
+ return ph('Dashboard','Welcome back — here’s how Apex Tech is doing today.','<button class="btn p" data-v="ai">✨ Ask AI</button>')+'<div class="grid">'+s+'</div><div class="two"><div class="card"><h3>Revenue (last 6 months)</h3><div class="bars">'+b+'</div></div><div class="card"><h3>✨ AI insight</h3><p style="font-size:14px;line-height:1.6;color:var(--mu)">October revenue is your best month yet. <b style="color:var(--tx)">4K Monitor 27″</b> is almost sold out — reorder now to avoid losing about ₹85K in sales.</p><br><button class="btn" data-v="inv">View inventory</button></div></div><br>'+'<div class="card"><h3>Recent sales</h3></div>'.replace('</div></div>','</div></div>')+'<div style="margin-top:-14px">'+tbl(["Invoice","Customer","Amount","Status"],D.sales.map(function(r){return [r[0],r[1],r[2],'<span class="bd '+cls[r[3]]+'">'+r[3]+'</span>']}))+'</div>'},
+sales:function(){return ph('Sales','Invoices, payments and order history.','<button class="btn p" data-a="sale">+ New sale</button>')+tbl(["Invoice","Customer","Amount","Status","Action"],D.sales.map(function(r,i){return [r[0],r[1],r[2],'<span class="bd '+cls[r[3]]+'">'+r[3]+'</span>',r[3]=='Paid'?'—':'<button class="btn" data-pay="'+i+'">Mark paid</button>']}))},
+prod:function(){return ph('Products','Your catalog and pricing.','<button class="btn p" data-a="prod">+ Add product</button>')+tbl(["Product","SKU","Price","Stock","Action"],D.prods.map(function(r,i){return [r[0],r[1],r[2],stk(r[3]),'<button class="btn" data-rs="'+i+'">Restock +10</button>']}))},
+inv:function(){var m=D.prods.map(function(p){var w=Math.min(100,p[3]*2);return '<div class="mv"><span><b>'+p[0]+'</b></span><span style="text-align:right">'+p[3]+' units</span><div class="pb"><i style="width:'+w+'%"></i></div></div>'}).join('');return ph('Inventory','Live stock levels with low-stock alerts.')+'<div class="card">'+m+'</div>'},
+cust:function(){return ph('Customers','Everyone who buys from you.','<button class="btn p" data-a="cust">+ Add customer</button>')+tbl(["Name","City","Lifetime value","Action"],D.cust.map(function(r,i){return [r[0],r[1],r[2],'<button class="btn" data-em="'+i+'">Send email</button>']}))},
+fin:function(){return ph('Finance','Income, expenses and profit.')+'<div class="grid"><div class="card stat"><div class="t">Income</div><div class="v">₹12.4L</div><div class="up">▲ 12.5%</div></div><div class="card stat"><div class="t">Expenses</div><div class="v">₹7.1L</div><div class="dn">▲ 4.0%</div></div><div class="card stat"><div class="t">Net profit</div><div class="v">₹5.3L</div><div class="up">▲ 24%</div></div></div>'},
+ai:function(){return ph('AI Assistant','Ask anything about your business in plain language.')+'<div class="card chat"><div class="msgs" id="msgs"><div class="m a">Hi! I’m your BizFlow copilot. Ask me about sales, stock or customers.</div></div><div class="chips"><button class="btn" data-q="Top selling product?">Top selling product?</button><button class="btn" data-q="What is low on stock?">What’s low on stock?</button><button class="btn" data-q="Revenue this month?">Revenue this month?</button></div><div class="cb"><input id="q" placeholder="Type your question…"><button class="btn p" id="send">Send</button></div></div>'}
+};
+var A={top:"Your top seller is <b>Laptop Pro 14</b> with 86 units sold this quarter.",stock:"3 items need attention: <b>4K Monitor</b> (3 left), <b>Wireless Mouse</b> (8 left), and <b>Mech Keyboard</b> (out of stock).",rev:"October revenue is <b>₹12.4L</b>, up 12.5% from September."};
+function ask(t){var l=t.toLowerCase(),r=l.indexOf('stock')>-1?A.stock:l.indexOf('revenue')>-1?A.rev:l.indexOf('top')>-1||l.indexOf('sell')>-1?A.top:"I can help with sales, stock and revenue. Try one of the suggestions above!";
+ var m=document.getElementById('msgs');m.insertAdjacentHTML('beforeend','<div class="m u"></div>');m.lastChild.textContent=t;
+ setTimeout(function(){m.insertAdjacentHTML('beforeend','<div class="m a">'+r+'</div>');m.scrollTop=m.scrollHeight},500)}
+function show(v){document.getElementById('view').innerHTML='<div class="page">'+V[v]()+'</div>';
+ document.querySelectorAll('.nav').forEach(function(n){n.classList.toggle('on',n.dataset.v===v)});
+ document.getElementById('side').classList.remove('open');window.scrollTo(0,0)}
+var U={
+'superadmin@bizflow.ai':{p:'SuperAdmin@123',name:'Platform Super Admin',ini:'SA',biz:'BizFlow Platform',tag:'Super Admin',v:['sa','biz','subs'],nav:[['Platform',[['sa','📊 Overview'],['biz','🏢 Businesses'],['subs','💳 Subscriptions']]]]},
+'owner@apextech.com':{p:'Owner@123',name:'Apex Tech Owner',ini:'BO',biz:'Apex Tech',tag:'Business Owner',v:['dash','ai','sales','prod','inv','cust','fin'],nav:[['Overview',[['dash','📊 Dashboard'],['ai','✨ AI Assistant']]],['Operations',[['sales','🧾 Sales'],['prod','📦 Products'],['inv','🏬 Inventory'],['cust','👥 Customers'],['fin','💰 Finance']]]]},
+'manager@apextech.com':{p:'Manager@123',name:'Apex Tech Manager',ini:'MG',biz:'Apex Tech',tag:'Manager',v:['dash','sales','prod','inv','cust'],nav:[['Overview',[['dash','📊 Dashboard']]],['Operations',[['sales','🧾 Sales'],['prod','📦 Products'],['inv','🏬 Inventory'],['cust','👥 Customers']]]]},
+'sales@apextech.com':{p:'Sales@123',name:'Sales Executive',ini:'SE',biz:'Apex Tech',tag:'Sales Executive',v:['sdash','leads','quo','tasks'],nav:[['Sales',[['sdash','📊 Dashboard'],['leads','🎯 Leads'],['quo','📄 Quotations'],['tasks','✅ Tasks']]]]},
+'employee@apextech.com':{p:'Employee@123',name:'Apex Tech Employee',ini:'EM',biz:'Apex Tech',tag:'Employee',v:['att','leave','tasks'],nav:[['My work',[['att','🕒 Attendance'],['leave','🏖️ Leave'],['tasks','✅ My tasks']]]]},
+'customer@apextech.com':{p:'Customer@123',name:'Apex Tech Customer',ini:'CU',biz:'Apex Tech',tag:'Customer',v:['shop','orders'],nav:[['Shop',[['shop','🛍️ Shop'],['orders','📦 My orders']]]]}
+};
+window.ROLE=null;
+function tt(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt.h);tt.h=setTimeout(function(){t.classList.remove('show')},2200)}
+function cv(){var n=document.querySelector('.nav.on');return n?n.dataset.v:'dash'}
+function sg(a){return '<div class="grid">'+a.map(function(x){return '<div class="card stat"><div class="t">'+x[0]+'<span class="ic">'+x[3]+'</span></div><div class="v">'+x[1]+'</div><div class="'+(x[4]?'up':'dn')+'">'+x[2]+'</div></div>'}).join('')+'</div>'}
+D.biz=[['Apex Tech','Professional','Active','24'],['Nova Retail','Starter','Active','6'],['Zen Foods','Enterprise','Active','58'],['Blue Logistics','Starter','Expired','9']];
+D.leads=[['Rohan Patel','Hot','₹1.2L'],['Aarav Traders','Warm','₹64K'],['Kiran Stores','Cold','₹22K']];
+D.tasks=[['Call Rohan about invoice','Today',0],['Prepare October report','Tomorrow',0],['Update price list','Fri',1]];
+V.sa=function(){return ph('Platform overview','All businesses on BizFlow AI.')+sg([['Businesses','4','▲ 1 new this month','🏢',1],['Active users','97','▲ 12%','👥',1],['MRR','₹86K','▲ 9%','💰',1],['Expiring soon','1','▼ renewal due','⚠️',0]])};
+V.biz=function(){return ph('Businesses','Manage onboarded companies.','<button class="btn p" data-t="Add business form opens in the full app">+ Add business</button>')+tbl(['Business','Plan','Status','Users','Action'],D.biz.map(function(r,i){return [r[0],r[1],'<span class="bd '+(r[2]=='Active'?'ok':'ba')+'">'+r[2]+'</span>',r[3],'<button class="btn" data-bz="'+i+'">'+(r[2]=='Active'?'Suspend':'Activate')+'</button>']}))};
+V.subs=function(){var b=function(n){return '<button class="btn" data-t="Renewal reminder sent to '+n+'">Send reminder</button>'};return ph('Subscriptions','Plans and renewals.')+tbl(['Business','Plan','Renews','Action'],[['Apex Tech','Professional','12 Dec 2026',b('Apex Tech')],['Nova Retail','Starter','03 Nov 2026',b('Nova Retail')],['Blue Logistics','Starter','Expired',b('Blue Logistics')]])};
+V.sdash=function(){return ph('Sales dashboard','Your pipeline at a glance.','<button class="btn p" data-t="Lead form opens in the full app">+ New lead</button>')+sg([['Open leads','38','▲ 6 this week','🎯',1],['Quotations','12','▲ 3 pending','📄',1],['Won this month','₹4.2L','▲ 18%','🏆',1],['Follow-ups due','5','▼ today','⏰',0]])};
+V.leads=function(){return ph('Leads','AI-scored leads.','<button class="btn p" data-t="Lead form opens in the full app">+ New lead</button>')+tbl(['Lead','Score','Value','Action'],D.leads.map(function(r){return [r[0],'<span class="bd '+(r[1]=='Hot'?'ba':r[1]=='Warm'?'wa':'ok')+'">'+r[1]+'</span>',r[2],'<button class="btn" data-t="Follow-up scheduled with '+r[0]+'">Follow up</button>']}))};
+V.quo=function(){return ph('Quotations','Quotes sent to customers.','<button class="btn p" data-t="Quotation builder opens in the full app">+ New quotation</button>')+tbl(['Quote','Customer','Amount','Status'],[['QT-301','Meera Shah','₹42,000','<span class="bd wa">Sent</span>'],['QT-300','Kunal Desai','₹18,500','<span class="bd ok">Accepted</span>'],['QT-299','Dev Joshi','₹9,200','<span class="bd ba">Rejected</span>']])};
+V.tasks=function(){return ph('Tasks','Your to-do list.')+tbl(['Task','Due','Status','Action'],D.tasks.map(function(r,i){return [r[0],r[1],r[2]?'<span class="bd ok">Done</span>':'<span class="bd wa">Open</span>',r[2]?'—':'<button class="btn" data-done="'+i+'">Mark done</button>']}))};
+V.att=function(){return ph('Attendance','Check in when you start work.')+'<div class="card" style="max-width:420px"><h3>Today</h3><p style="color:var(--mu);margin-bottom:16px">'+(window.ATT?'You are checked in since '+window.ATT+'.':'You are not checked in yet.')+'</p><button class="btn p" data-att="1">'+(window.ATT?'Check out':'Check in')+'</button></div>'};
+V.leave=function(){return ph('Leave','Request and track time off.','<button class="btn p" data-t="Leave request submitted for approval">+ Request leave</button>')+tbl(['Type','Dates','Status'],[['Casual','14–15 Nov','<span class="bd wa">Pending</span>'],['Sick','02 Oct','<span class="bd ok">Approved</span>']])};
+V.shop=function(){return ph('Shop','Browse products from Apex Tech.')+'<div class="grid">'+D.prods.map(function(p){return '<div class="card"><h3>'+p[0]+'</h3><div style="font-size:20px;font-weight:800;margin-bottom:10px">'+p[2]+'</div>'+(p[3]?'<button class="btn p" data-t="'+p[0]+' added to cart">Add to cart</button>':'<span class="bd ba">Out of stock</span>')+'</div>'}).join('')+'</div>'};
+V.orders=function(){return ph('My orders','Track your purchases.')+tbl(['Order','Date','Amount','Status'],[['ORD-501','24 Oct','₹2,400','<span class="bd ok">Delivered</span>'],['ORD-498','18 Oct','₹28,500','<span class="bd wa">Shipped</span>'],['ORD-492','02 Oct','₹1,200','<span class="bd ok">Delivered</span>']])};
+function login(){
+ var em=document.getElementById('em').value.trim().toLowerCase(),pw=document.getElementById('pw').value,u=U[em],er=document.getElementById('lerr');
+ if(!u||u.p!==pw){er.textContent='Invalid email or password.';return}
+ er.textContent='';window.ROLE=u;
+ document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';
+ document.getElementById('hb').textContent=u.biz;document.getElementById('hp').textContent=u.tag;document.getElementById('avb').textContent=u.ini;
+ var h=document.querySelector('#apop .ph2');if(h)h.textContent=u.name;
+ document.getElementById('nav').innerHTML=u.nav.map(function(g){return '<div class="sec">'+g[0]+'</div>'+g[1].map(function(i){return '<button class="nav" data-v="'+i[0]+'">'+i[1]+'</button>'}).join('')}).join('');
+ show(u.nav[0][1][0][0]);
+}
+document.getElementById('go').onclick=login;
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.target.id==='pw'||e.target.id==='em'))login()});
+document.addEventListener('click',function(e){var t=e.target,k;
+ if(k=t.closest('[data-t]')){tt(k.dataset.t);return}
+ if(k=t.closest('[data-bz]')){var b=D.biz[+k.dataset.bz];b[2]=b[2]=='Active'?'Suspended':'Active';tt(b[0]+' is now '+b[2]);show(cv());return}
+ if(k=t.closest('[data-done]')){D.tasks[+k.dataset.done][2]=1;tt('Task completed');show(cv());return}
+ if(t.closest('[data-att]')){if(window.ATT){window.ATT=null;tt('Checked out')}else{window.ATT=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});tt('Checked in at '+window.ATT)}show(cv());return}
+ if(k=t.closest('[data-fill]')){document.getElementById('em').value=k.dataset.fill;document.getElementById('pw').value=U[k.dataset.fill].p;login();return}
+});
+document.addEventListener('click',function(e){var t=e.target.closest('[data-v]');if(t)show(t.dataset.v);var q=e.target.closest('[data-q]');if(q)ask(q.dataset.q);
+ if(e.target.id==='send'){var i=document.getElementById('q');if(i.value.trim()){ask(i.value);i.value=''}}});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='q'){document.getElementById('send').click()}});
+document.getElementById('menu').onclick=function(){document.getElementById('side').classList.toggle('open')};
+document.getElementById('theme').onclick=function(){var r=document.documentElement,d=r.getAttribute('data-theme')==='dark';r.setAttribute('data-theme',d?'light':'dark');this.textContent=d?'🌙':'☀️'};
+(function(){
+var N=[{t:'Low stock: 4K Monitor 27″',s:'Only 3 units left',v:'inv',u:1},{t:'Payment received',s:'Rohan Patel paid ₹48,500',v:'sales',u:1},{t:'New customer registered',s:'Isha Mehta joined',v:'cust',u:1},{t:'Monthly report ready',s:'October summary',v:'fin',u:0}];
+var cb=null;
+function $(i){return document.getElementById(i)}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('show')},2200)}
+function fm(n){return '₹'+n.toLocaleString('en-IN')}
+function num(s){return parseInt(String(s).replace(/[^0-9]/g,''),10)||0}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function cur(){var n=document.querySelector('.nav.on');return n?n.dataset.v:'dash'}
+function closePops(){$('npop').classList.remove('show');$('apop').classList.remove('show')}
+function rn(){var u=N.filter(function(x){return x.u}).length,b=$('nb');b.textContent=u;b.style.display=u?'grid':'none';
+ $('npop').innerHTML='<div class="ph2">Notifications<button class="btn" id="mar">Mark all read</button></div>'+N.map(function(x,i){return '<button class="ni'+(x.u?' un':'')+'" data-n="'+i+'"><span>'+(x.u?'🔵':'⚪')+'</span><span><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></span></button>'}).join('')}
+$('apop').innerHTML='<div class="ph2">Apex Tech Owner</div><button class="mi" data-m="p">👤 My profile</button><button class="mi" data-m="s">⚙️ Settings</button><button class="mi" data-m="o">🚪 Sign out</button>';
+rn();window.modal=modal;window.toast=toast;window.N=N;window.rn=rn;
+function modal(t,b,ok,fn){$('mt').textContent=t;$('mbd').innerHTML=b;$('mok').textContent=ok;$('er').textContent='';cb=fn;$('ov').classList.add('show');var f=$('mbd').querySelector('input,select');if(f)f.focus()}
+function closeM(){$('ov').classList.remove('show');cb=null}
+function newSale(){modal('New sale','<label>Customer</label><select id="f1">'+D.cust.map(function(c){return '<option>'+esc(c[0])+'</option>'}).join('')+'</select><label>Product</label><select id="f2">'+D.prods.map(function(p,i){return '<option value="'+i+'">'+esc(p[0])+' — '+p[2]+' ('+p[3]+' in stock)</option>'}).join('')+'</select><label>Quantity</label><input id="f3" type="number" min="1" value="1">','Create invoice',function(){
+ var p=D.prods[+$('f2').value],q=parseInt($('f3').value,10);
+ if(!q||q<1)return 'Enter a valid quantity.';
+ if(q>p[3])return 'Not enough stock — only '+p[3]+' available.';
+ p[3]-=q;var id='INV-'+(1043+D.sales.length-5);
+ D.sales.unshift([id,$('f1').value,fm(num(p[2])*q),'Pending']);
+ N.unshift({t:'New invoice '+id,s:$('f1').value+' · '+fm(num(p[2])*q),v:'sales',u:1});rn();
+ toast('Invoice '+id+' created');return true})}
+function addProd(){modal('Add product','<label>Product name</label><input id="f1"><label>Price (₹)</label><input id="f2" type="number" min="1"><label>Opening stock</label><input id="f3" type="number" min="0" value="10">','Add product',function(){
+ var n=$('f1').value.trim(),pr=parseInt($('f2').value,10),st=parseInt($('f3').value,10);
+ if(!n)return 'Product name is required.';if(!pr||pr<1)return 'Enter a valid price.';if(isNaN(st)||st<0)return 'Enter a valid stock number.';
+ D.prods.push([n,'SKU-'+(600+D.prods.length),fm(pr),st]);toast('Product added');return true})}
+function addCust(){modal('Add customer','<label>Full name</label><input id="f1"><label>City</label><input id="f2">','Add customer',function(){
+ var n=$('f1').value.trim(),c=$('f2').value.trim();
+ if(!n)return 'Name is required.';if(!c)return 'City is required.';
+ D.cust.push([n,c,'₹0']);toast('Customer added');return true})}
+document.addEventListener('click',function(e){
+ var t=e.target,k;
+ if(!t.closest('.dd'))closePops();
+ if(t.closest('#bell')){$('apop').classList.remove('show');$('npop').classList.toggle('show');return}
+ if(t.closest('#avb')){$('npop').classList.remove('show');$('apop').classList.toggle('show');return}
+ if(t.closest('#mar')){N.forEach(function(x){x.u=0});rn();toast('All notifications marked as read');return}
+ if(k=t.closest('[data-n]')){var x=N[+k.dataset.n];x.u=0;rn();closePops();if(window.ROLE&&window.ROLE.v.indexOf(x.v)>-1)show(x.v);return}
+ if(k=t.closest('[data-m]')){closePops();if(k.dataset.m==='o'){$('app').style.display='none';$('login').style.display='grid';toast('Signed out')}else toast(k.dataset.m==='p'?'Profile page opens in the full app':'Settings page opens in the full app');return}
+ if(k=t.closest('[data-a]')){({sale:newSale,prod:addProd,cust:addCust})[k.dataset.a]();return}
+ if(k=t.closest('[data-pay]')){D.sales[+k.dataset.pay][3]='Paid';toast('Invoice marked as paid');show(cur());return}
+ if(k=t.closest('[data-rs]')){var p=D.prods[+k.dataset.rs];p[3]+=10;toast(p[0]+' restocked: '+p[3]+' units');show(cur());return}
+ if(k=t.closest('[data-em]')){toast('Email draft opened for '+D.cust[+k.dataset.em][0]);return}
+ if(t.closest('#mcl,#mcl2')||t.id==='ov'){closeM();return}
+ if(t.closest('#mok')&&cb){var r=cb();if(r===true){closeM();show(cur())}else $('er').textContent=r;return}
+});
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'){closeM();closePops()}
+ if(e.key==='Enter'&&e.target.closest&&e.target.closest('#mbd'))$('mok').click();
+});
+})();
+</script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},E=function(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML};
+var ACC=['Account',[['notif','🔔 Notifications'],['prof','👤 Profile'],['sett','⚙️ Settings']]];
+var P='Demo@1234',M='@demo.bizflow.local';
+U={};
+function R(e,name,ini,biz,tag,nav){nav.push(ACC);var v=[];nav.forEach(function(g){g[1].forEach(function(i){v.push(i[0])})});U[e+M]={p:P,name:name,ini:ini,biz:biz,tag:tag,nav:nav,v:v}}
+R('superadmin','Platform Super Admin','SA','BizFlow Platform','Super Admin',[['Platform',[['sa','📊 Dashboard'],['biz','🏢 Businesses'],['own','👤 Business owners'],['subs','💳 Subscriptions'],['ai','✨ AI assistant'],['mail','✉️ Email generator']]]]);
+R('owner','Apex Tech Owner','BO','Apex Tech','Business Owner',[['Insights',[['dash','📊 Dashboard'],['brep','📑 Business report'],['bi','🧠 Business intelligence'],['aia','🔮 AI analytics'],['ai','✨ AI assistant'],['mail','✉️ Email generator']]],['Sales & catalog',[['sales','🧾 Sales'],['cust','👥 Customers'],['prod','📦 Products'],['cat','🏷️ Categories'],['inv','🏬 Inventory'],['sup','🚚 Suppliers'],['pur','🛒 Purchases']]],['Finance',[['fin','💰 Finance'],['rep','📈 Reports']]],['People',[['emp','🧑‍💼 Employees'],['mgr','👔 Managers'],['sx','🎯 Sales executives'],['usr','🔐 Users']]]]);
+R('manager','Apex Tech Manager','MG','Apex Tech','Manager',[['Overview',[['dash','📊 Dashboard'],['cust','👥 Customers'],['inv','🏬 Inventory'],['emp','🧑‍💼 Employees'],['tasks','✅ Tasks'],['rep','📈 Reports'],['ai','✨ AI assistant']]]]);
+R('employee','Apex Tech Employee','EM','Apex Tech','Employee',[['My work',[['edash','📊 Dashboard'],['att','🕒 Attendance'],['leave','🏖️ Leave'],['tasks','✅ Tasks'],['doc','📁 Documents'],['ai','✨ AI assistant']]]]);
+R('sales_executive','Sales Executive','SE','Apex Tech','Sales Executive',[['Sales',[['sdash','📊 Dashboard'],['leads','🎯 Leads'],['li','💡 Lead insights'],['cust','👥 Customers'],['quo','📄 Quotations'],['ord','🧾 Orders'],['prod','📦 Products'],['tasks','✅ Tasks'],['cal','📅 Calendar'],['ai','✨ AI assistant']]]]);
+R('customer','Apex Tech Customer','CU','Apex Tech','Customer',[['Shopping',[['cdash','📊 Dashboard'],['shop','🛍️ Shop'],['cart','🛒 Cart'],['myord','📦 Orders'],['cq','📄 Quotations'],['civ','🧾 Invoices'],['pay','💳 Payments'],['tick','🎧 Support tickets'],['ai','✨ AI assistant']]]]);
+$('side').style.overflowY='auto';
+var g={},bm={Paid:'ok',Active:'ok',Done:'ok',Approved:'ok',Accepted:'ok',Delivered:'ok',Resolved:'ok',Cold:'ok',Open:'wa',Pending:'wa',Sent:'wa',Shipped:'wa',Warm:'wa',Hot:'ba',Rejected:'ba',Overdue:'ba'};
+function bd(v){return bm[v]?'<span class="bd '+bm[v]+'">'+v+'</span>':E(v)}
+function G(k,t,s,a,c,r,x,o){g[k]={t:t,s:s,a:a,c:c,r:r,x:x,o:o};V[k]=function(){return gv(k)}}
+function gv(k){var o=g[k];return ph(o.t,o.s,o.a?'<button class="btn p" data-ga="'+k+'">'+o.a+'</button>':'')+'<div class="card" style="padding:12px 16px;margin-bottom:14px"><input id="gq" placeholder="Search…" style="width:100%;padding:9px 12px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit"></div><div class="card tw" id="gt"><table><thead><tr>'+o.c.concat(['Action']).map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr></thead><tbody>'+o.r.map(function(r,i){return '<tr>'+r.map(function(c){return '<td>'+bd(c)+'</td>'}).join('')+'<td>'+(o.x&&r[o.x[2]]!==o.x[1]?'<button class="btn" data-gx="'+k+'|'+i+'">'+o.x[0]+'</button> ':'')+'<button class="btn" data-gd="'+k+'|'+i+'">✕</button></td></tr>'}).join('')+'</tbody></table></div>'}
+G('cat','Categories','Product groups.','+ Add category',['Name','Items','Status'],[['Laptops','12','Active'],['Accessories','34','Active']]);
+G('sup','Suppliers','Vendors you buy from.','+ Add supplier',['Name','City','Status'],[['TechSource','Mumbai','Active'],['Gadget Hub','Pune','Active']]);
+G('pur','Purchases','Receiving a purchase posts an expense automatically.','+ New purchase',['PO','Supplier','Amount','Status'],[['PO-210','TechSource','₹3.2L','Pending'],['PO-209','Gadget Hub','₹84K','Done']],['Receive','Done',3],['Pending','Done']);
+G('fin','Finance','Income and expenses, auto-posted from sales and purchases.','+ Add entry',['Date','Description','Type','Amount'],[['28 Oct','Invoice INV-1042','Income','₹48,500'],['26 Oct','PO-209 received','Expense','₹84,000']]);
+G('emp','Employees','Team members and logins.','+ Add employee',['Name','Role','Status'],[['Dev Joshi','Technician','Active'],['Isha Mehta','Accounts','Active']]);
+G('mgr','Managers','Managers in your business.','+ Add manager',['Name','Email','Status'],[['Kunal Desai','kunal@apextech.com','Active']]);
+G('sx','Sales executives','Your sales team.','+ Add executive',['Name','Email','Status'],[['Meera Shah','meera@apextech.com','Active']]);
+G('usr','Users','All logins in your business.','+ Create login',['Name','Role','Status'],[['Dev Joshi','Employee','Active'],['Meera Shah','Sales Executive','Active']]);
+G('own','Business owners','Owners across the platform.','+ Add owner',['Name','Business','Status'],[['Aarav Shah','Apex Tech','Active'],['Neha Rao','Nova Retail','Active']]);
+G('leads','Leads','AI-scored sales leads.','+ New lead',['Lead','Score','Value'],[['Rohan Patel','Hot','₹1.2L'],['Aarav Traders','Warm','₹64K'],['Kiran Stores','Cold','₹22K']]);
+G('li','Lead insights','Why each lead is hot or cold.','',['Lead','AI score','Next step'],[['Rohan Patel','92','Send quotation'],['Aarav Traders','64','Schedule demo'],['Kiran Stores','31','Nurture by email']]);
+G('quo','Quotations','Create, send and convert to a sale.','+ New quotation',['Quote','Customer','Amount','Status'],[['QT-301','Meera Shah','₹42,000','Sent'],['QT-300','Kunal Desai','₹18,500','Accepted']],['Accept','Accepted',3],['Sent','Accepted','Rejected']);
+G('ord','Orders','Orders you handle.','',['Order','Customer','Amount','Status'],[['ORD-501','Rohan Patel','₹48,500','Pending'],['ORD-498','Meera Shah','₹21,200','Shipped']],['Deliver','Delivered',3]);
+G('tasks','Tasks','Assigned work.','+ Add task',['Task','Due','Status'],[['Call Rohan about invoice','Today','Open'],['Prepare October report','Tomorrow','Open'],['Update price list','Fri','Done']],['Mark done','Done',2],['Open','Done']);
+G('doc','Documents','Payslips and ID proofs.','+ Upload document',['File','Type','Status'],[['Payslip-Oct.pdf','Payslip','Active'],['ID-proof.pdf','ID','Active']]);
+G('leave','Leave','Request and track time off.','+ Request leave',['Type','Dates','Status'],[['Casual','14–15 Nov','Pending'],['Sick','02 Oct','Approved']],['Approve','Approved',2],['Pending','Approved','Rejected']);
+G('cal','Calendar','Meetings and follow-ups.','+ Add event',['Event','Date','Status'],[['Demo with Aarav','30 Oct','Open'],['Quote follow-up','02 Nov','Open']],['Mark done','Done',2],['Open','Done']);
+G('myord','My orders','Track your purchases.','',['Order','Date','Amount','Status'],[['ORD-501','24 Oct','₹2,400','Delivered'],['ORD-498','18 Oct','₹28,500','Shipped']]);
+G('cq','Quotations','Quotes sent to you.','',['Quote','Amount','Status'],[['QT-310','₹42,000','Sent'],['QT-305','₹9,200','Accepted']],['Accept','Accepted',2]);
+G('civ','Invoices','Your bills.','',['Invoice','Amount','Status'],[['INV-1042','₹48,500','Paid'],['INV-1040','₹9,800','Pending']],['Pay now','Paid',2]);
+G('pay','Payments','Payment history.','',['Ref','Method','Amount'],[['PAY-77','UPI','₹48,500'],['PAY-71','Card','₹2,400']]);
+G('tick','Support tickets','Get help from the team.','+ New ticket',['Subject','Priority','Status'],[['Delivery delay','High','Open'],['Invoice copy','Low','Resolved']],['Resolve','Resolved',2],['Open','Resolved']);
+function bars(a){return '<div class="bars">'+a.map(function(m,i){return '<div class="bar"><b style="height:'+m[1]+'%;animation-delay:'+i*.08+'s"></b>'+m[0]+'</div>'}).join('')+'</div>'}
+function ana(t,s,x){return function(){return ph(t,s,x||'')+sg([['Revenue','₹12.4L','▲ 12.5%','📈',1],['Profit','₹5.3L','▲ 24%','💰',1],['Forecast (30d)','₹14.1L','▲ 13.7%','🔮',1],['Stockout risk','3 items','▼ reorder','⚠️',0]])+'<div class="two"><div class="card"><h3>30-day sales forecast</h3>'+bars([['W1',60],['W2',68],['W3',75],['W4',88]])+'</div><div class="card"><h3>✨ Insights</h3><p style="font-size:14px;line-height:1.7;color:var(--mu)">• Sales trend is rising.<br>• 4K Monitor sells out in about 4 days.<br>• 2 leads are ready to close.</p></div></div>'}}
+var ex=['CSV','Excel','PDF'].map(function(f){return '<button class="btn" data-t="Exported report as '+f+'">⬇ '+f+'</button>'}).join(' ');
+V.aia=ana('AI analytics','Forecast and stockout predictions from your data.');V.brep=ana('Business report','Owner summary of the whole business.');V.bi=ana('Business intelligence','Lead scoring and growth signals.');V.rep=ana('Reports','Export sales, purchase, inventory and finance reports.',ex);
+V.edash=function(){return ph('My dashboard','Your day at a glance.')+sg([['Attendance','Present','Checked in 9:12','🕒',1],['Open tasks','2','▼ due soon','✅',0],['Leave balance','8 days','▲ available','🏖️',1]])};
+V.cdash=function(){return ph('My dashboard','Your orders and bills.')+sg([['Orders','5','▲ 1 in transit','📦',1],['Pending invoices','1','▼ ₹9,800 due','🧾',0],['Open tickets','1','▼ awaiting reply','🎧',0]])};
+window.CART=[];window.PLAN='Professional';
+V.shop=function(){return ph('Shop','Browse products from Apex Tech.')+'<div class="grid">'+D.prods.map(function(p,i){return '<div class="card"><h3>'+E(p[0])+'</h3><div style="font-size:20px;font-weight:800;margin-bottom:10px">'+p[2]+'</div>'+(p[3]?'<button class="btn p" data-cart="'+i+'">Add to cart</button>':'<span class="bd ba">Out of stock</span>')+'</div>'}).join('')+'</div>'};
+V.cart=function(){var t=0;var r=CART.map(function(i,n){var p=D.prods[i];t+=parseInt(p[2].replace(/[^0-9]/g,''),10);return [E(p[0]),p[2],'<button class="btn" data-cr="'+n+'">Remove</button>']});return ph('Cart',CART.length+' item(s)','<button class="btn p" data-po="1">Place order · ₹'+t.toLocaleString('en-IN')+'</button>')+(r.length?tbl(['Item','Price','Action'],r):'<div class="card" style="text-align:center;color:var(--mu)">Your cart is empty. Add items from the Shop.</div>')};
+V.subs=function(){var pl=[['Starter','₹999'],['Professional','₹2,999'],['Enterprise','₹7,999']];return ph('Subscriptions','Plans and renewals.')+'<div class="grid">'+pl.map(function(p){var c=p[0]===PLAN;return '<div class="card"'+(c?' style="border-color:var(--primary)"':'')+'><h3>'+p[0]+'</h3><div style="font-size:22px;font-weight:800;margin-bottom:12px">'+p[1]+'<small style="font-size:12px;color:var(--mu)">/mo</small></div>'+(c?'<span class="bd ok">Current plan</span>':'<button class="btn p" data-plan="'+p[0]+'">Switch</button>')+'</div>'}).join('')+'</div>'};
+V.notif=function(){return ph('Notifications','Low stock, leave, tasks and tickets.','<button class="btn" id="mar">Mark all read</button>')+'<div class="card" style="padding:0;overflow:hidden">'+N.map(function(x,i){return '<div class="ni'+(x.u?' un':'')+'" style="cursor:default"><span style="flex:1"><b>'+E(x.t)+'</b><small>'+E(x.s)+'</small></span>'+(x.u?'<button class="btn" data-nr="'+i+'">Mark read</button>':'')+'</div>'}).join('')+'</div>'};
+V.prof=function(){var u=window.ROLE||{};var f=function(l,v){return '<label style="display:block;font-size:12.5px;font-weight:600;margin:12px 0 5px">'+l+'</label><input style="width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit" value="'+E(v)+'">'};return ph('Profile','Your account details.')+'<div class="card" style="max-width:480px">'+f('Name',u.name||'')+f('Role',u.tag||'')+f('Phone','+91 98765 43210')+'<div style="display:flex;gap:10px;margin-top:18px"><button class="btn p" data-t="Profile saved">Save</button><button class="btn" data-cpw="1">Change password</button></div></div>'};
+V.sett=function(){var c=function(l){return '<label style="display:flex;gap:10px;align-items:center;margin:12px 0;font-size:14px"><input type="checkbox" checked> '+l+'</label>'};return ph('Settings','Preferences and alerts.')+'<div class="card" style="max-width:480px"><h3>Notifications</h3>'+c('Low-stock alerts')+c('Leave and task updates')+c('Support ticket replies')+'<button class="btn p" data-t="Settings saved">Save settings</button></div>'};
+V.mail=function(){var s='style="width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit"';return ph('Email generator','Follow-up, payment reminder, invoice, welcome and quotation emails.')+'<div class="card" style="max-width:640px"><label>Type</label><select id="ms" '+s+'><option>Follow-up</option><option>Payment reminder</option><option>Invoice</option><option>Welcome</option><option>Quotation</option></select><br><br><label>Customer</label><select id="mc" '+s+'>'+D.cust.map(function(c){return '<option>'+E(c[0])+'</option>'}).join('')+'</select><br><br><button class="btn p" data-gen="1">✨ Generate</button><br><br><textarea id="mo" rows="9" '+s+' placeholder="Generated email appears here…"></textarea><br><br><button class="btn" data-cp="1">Copy</button></div>'};
+var T={'Follow-up':'Just checking in on our recent conversation. Happy to answer any questions about the quotation.','Payment reminder':'This is a friendly reminder that invoice INV-1040 for ₹9,800 is due. Please let us know once paid.','Invoice':'Please find your invoice INV-1042 for ₹48,500 attached. Thank you for your business.','Welcome':'Welcome to Apex Tech! Your account is ready. Browse our shop anytime.','Quotation':'Your quotation QT-301 for ₹42,000 is ready. Reply to accept and we will convert it to an order.'};
+document.addEventListener('input',function(e){if(e.target.id!=='gq')return;var q=e.target.value.toLowerCase();document.querySelectorAll('#gt tbody tr').forEach(function(r){r.style.display=r.textContent.toLowerCase().indexOf(q)>-1?'':'none'})});
+document.addEventListener('click',function(e){var t=e.target,k,cv=function(){var n=document.querySelector('.nav.on');return n?n.dataset.v:'dash'};
+ if(k=t.closest('[data-ga]')){var o=g[k.dataset.ga],sc=o.c.indexOf('Status');modal(o.a.replace('+ ',''),o.c.map(function(c,i){return '<label>'+c+'</label>'+(i===sc?'<select id="gf'+i+'">'+(o.o||['Pending','Active','Done']).map(function(x){return '<option>'+x+'</option>'}).join('')+'</select>':'<input id="gf'+i+'">')}).join(''),'Add',function(){var r=o.c.map(function(c,i){return $('gf'+i).value.trim()});if(!r[0])return o.c[0]+' is required.';o.r.unshift(r);toast('Added');return true});return}
+ if(k=t.closest('[data-gx]')){var a=k.dataset.gx.split('|'),o2=g[a[0]];o2.r[+a[1]][o2.x[2]]=o2.x[1];toast(o2.x[0]+' done');show(cv());return}
+ if(k=t.closest('[data-gd]')){var b=k.dataset.gd.split('|');g[b[0]].r.splice(+b[1],1);toast('Removed');show(cv());return}
+ if(k=t.closest('[data-cart]')){CART.push(+k.dataset.cart);toast(D.prods[+k.dataset.cart][0]+' added to cart ('+CART.length+')');return}
+ if(k=t.closest('[data-cr]')){CART.splice(+k.dataset.cr,1);show('cart');return}
+ if(t.closest('[data-po]')){if(!CART.length){toast('Cart is empty');return}var tot=0;CART.forEach(function(i){tot+=parseInt(D.prods[i][2].replace(/[^0-9]/g,''),10)});g.myord.r.unshift(['ORD-'+(502+g.myord.r.length),'Today','₹'+tot.toLocaleString('en-IN'),'Pending']);CART=[];toast('Order placed');show('myord');return}
+ if(k=t.closest('[data-plan]')){PLAN=k.dataset.plan;toast('Plan switched to '+PLAN);show('subs');return}
+ if(k=t.closest('[data-nr]')){N[+k.dataset.nr].u=0;rn();show('notif');return}
+ if(t.closest('#mar')&&cv()==='notif'){show('notif');return}
+ if(t.closest('[data-gen]')){$('mo').value='Hi '+$('mc').value+',\n\n'+T[$('ms').value]+'\n\nRegards,\nApex Tech';return}
+ if(t.closest('[data-cp]')){var v=$('mo').value;if(!v){toast('Generate an email first');return}try{navigator.clipboard.writeText(v).then(function(){toast('Copied')},function(){toast('Select the text and copy it')})}catch(x){toast('Select the text and copy it')}return}
+ if(t.closest('[data-cpw]')){modal('Change password','<label>Current password</label><input id="p1" type="password"><label>New password</label><input id="p2" type="password">','Update',function(){if($('p1').value!==P)return 'Current password is wrong.';if($('p2').value.length<8)return 'New password needs 8+ characters.';P=$('p2').value;toast('Password updated');return true});return}
+});
+})();
+</script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},E=function(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML};
+var CATS=['Laptop','TV','Mobile','Tablet','Camera','Audio','Printer','Accessories'];
+var cm=['Laptop','Accessories','TV','Accessories','Accessories'];
+D.prods.forEach(function(p,i){p[4]=cm[i]||'Accessories'});
+var sel='style="padding:9px 12px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit"';
+V.prod=function(){return ph('Products','Catalog — every product belongs to one of 8 categories.','<select id="pf" '+sel+'><option value="">All categories</option>'+CATS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select> <button class="btn p" data-ap="1">+ Add product</button>')+tbl(['Product','Category','SKU','Price','Stock','Action'],D.prods.map(function(r,i){return ['<span data-cat="'+E(r[4])+'">'+E(r[0])+'</span>',E(r[4]),r[1],r[2],stk(r[3]),'<button class="btn" data-rs="'+i+'">Restock +10</button>']}))};
+V.cat=function(){return ph('Categories','Maximum 8 categories. Pick one when adding a product.')+tbl(['Category','Products'],CATS.map(function(c){return [c,D.prods.filter(function(p){return p[4]===c}).length]}))};
+/* login page: remove role chips, add forgot + register */
+var f=document.querySelector('[data-fill]');if(f){var c=f.parentNode;if(c.previousElementSibling)c.previousElementSibling.remove();c.remove()}
+$('em').value='';$('pw').value='';$('em').placeholder='Email';$('pw').placeholder='Password';
+$('go').insertAdjacentHTML('afterend','<div style="text-align:center;margin-top:16px"><button class="lk" data-forgot="1">Forgot password?</button></div><div style="text-align:center;margin-top:12px;font-size:13px;color:var(--mu)">Not registered? <button class="lk" data-reg="1">Register</button></div>');
+var st=document.createElement('style');st.textContent='.lk{background:none;border:0;color:var(--primary);font:inherit;font-size:13px;font-weight:600;padding:0;margin:0}.lk:hover{text-decoration:underline}';document.head.appendChild(st);
+var RE=/^\S+@\S+\.\S+$/;
+document.addEventListener('change',function(e){if(e.target.id!=='pf')return;var v=e.target.value;document.querySelectorAll('tbody tr').forEach(function(r){var s=r.querySelector('[data-cat]');r.style.display=(!v||(s&&s.dataset.cat===v))?'':'none'})});
+document.addEventListener('click',function(e){var t=e.target;
+ if(t.closest('[data-ap]')){modal('Add product','<label>Product name</label><input id="ap1"><label>Category</label><select id="ap2">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select><label>Price (₹)</label><input id="ap3" type="number" min="1"><label>Opening stock</label><input id="ap4" type="number" min="0" value="10">','Add product',function(){var n=$('ap1').value.trim(),pr=parseInt($('ap3').value,10),s=parseInt($('ap4').value,10);if(!n)return 'Product name is required.';if(!pr||pr<1)return 'Enter a valid price.';if(isNaN(s)||s<0)return 'Enter a valid stock number.';D.prods.push([n,'SKU-'+(600+D.prods.length),'₹'+pr.toLocaleString('en-IN'),s,$('ap2').value]);toast('Product added');return true});return}
+ if(t.closest('[data-forgot]')){modal('Reset password','<label>Registered email</label><input id="fp" type="email">','Send reset link',function(){var m=$('fp').value.trim().toLowerCase();if(!RE.test(m))return 'Enter a valid email.';$('em').value=m;toast('If '+m+' is registered, a reset link has been sent.');return true});return}
+ if(t.closest('[data-reg]')){modal('Create your account','<label>Account type</label><select id="r0"><option value="customer">Customer</option><option value="owner">Business owner</option></select><label>Full name</label><input id="r1"><label>Email</label><input id="r2" type="email"><label>Password (8+ characters)</label><input id="r3" type="password"><label>Business code (customer) or business name (owner)</label><input id="r4" placeholder="Customers: BIZ-APX882">','Register',function(){var ty=$('r0').value,n=$('r1').value.trim(),m=$('r2').value.trim().toLowerCase(),pw=$('r3').value,x=$('r4').value.trim();if(!n)return 'Full name is required.';if(!RE.test(m))return 'Enter a valid email.';if(U[m])return 'This email is already registered.';if(pw.length<8)return 'Password needs 8+ characters.';if(!x)return ty==='owner'?'Business name is required.':'Business code is required.';if(ty==='customer'&&x.toUpperCase()!=='BIZ-APX882')return 'Invalid business code.';var tp=U[ty==='owner'?'owner@demo.bizflow.local':'customer@demo.bizflow.local'];U[m]=Object.assign({},tp,{p:pw,name:n,ini:n.split(/\s+/).map(function(w){return w[0]}).join('').slice(0,2).toUpperCase(),biz:ty==='owner'?x:tp.biz,tag:ty==='owner'?'Business Owner':'Customer'});$('em').value=m;$('pw').value='';toast('Registered! Sign in with your new account.');return true});return}
+});
+})();
+</script>
+</body>
+</html>

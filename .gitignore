@@ -1,0 +1,25 @@
+node_modules/
+dist/
+build/
+
+# Environment files — never commit real secrets
+.env
+.env.*
+!.env.example
+
+# Uploaded files (payslips, ID proofs, etc.) shouldn't be in version control
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS/editor cruft
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Test coverage output
+coverage/
